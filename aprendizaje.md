@@ -115,6 +115,34 @@
   (`jyuanib`); pendiente de revisión por Álvaro. Siguiente: entrega 6
   (`@RestControllerAdvice`).
 
+## Entrega 6: advice global y validación
+
+- Comportamiento que añadimos o contrato que evolucionamos: se crea
+  `GlobalExceptionHandler` con `@RestControllerAdvice` y se retiran los
+  handlers locales del controlador. Todos los errores responden
+  `{error, message, timestamp}`: `NOT_FOUND/404`, `BAD_REQUEST/400`,
+  `VALIDATION_ERROR/400`, JSON ilegible `BAD_REQUEST/400` e
+  `INTERNAL_ERROR/500` con `Unexpected error`. `BookRequestDTO` valida con
+  `@NotBlank` (isbn, title, author) y `@Min(0)` (year) al activar `@Valid`.
+- Test y rojo observado (distinguir compilación/configuración de comportamiento):
+  `BookCheckpoint06Test` no compila porque no existe
+  `com.example.catalog.web.GlobalExceptionHandler`; tras crearlo, la semilla
+  MVC comprueba el payload de cada situación y que la validación no llama al
+  servicio.
+- Cambio mínimo y resultado verde: `ErrorResponse` (record) centraliza el
+  cuerpo; el advice cubre excepciones de aplicación, validación de argumentos,
+  JSON ilegible y el caso inesperado. El controlador queda con `@Valid` y
+  delegación.
+- Refactorización: todo el formato de error y la traducción HTTP salen del
+  controlador; el `timestamp` se genera en cada respuesta con `Instant.now()`.
+- Decisiones sobre capas y contrato HTTP: mensajes útiles en errores
+  esperables, mensaje genérico en el 500 para no filtrar detalles internos;
+  JSON ilegible se considera `400 BAD_REQUEST`; el DTO de entrada lleva las
+  restricciones y el servicio conserva una validación defensiva.
+- Contribuciones, revisión y siguiente paso: implementado por José Luis
+  (`jyuanib`); pendiente de revisión por Álvaro. Siguiente: cierre
+  (pruebas de contrato, README y evidencias).
+
 ## Entrega N
 
 - Comportamiento que añadimos o contrato que evolucionamos:
