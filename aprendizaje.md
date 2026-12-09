@@ -143,7 +143,26 @@
   (`jyuanib`); pendiente de revisión por Álvaro. Siguiente: cierre
   (pruebas de contrato, README y evidencias).
 
-## Entrega N
+## Cierre de la práctica
+
+- Comportamiento que añadimos o contrato que evolucionamos: se añaden pruebas
+  MockMvc del contrato completo (`BookContractMockMvcTest`) y se documentan en
+  el README los verbos, códigos, `Location`, DTOs y errores JSON. Se completan
+  `equipo.md` y `declaracion-uso-ia.md`.
+- Test y rojo observado (distinguir compilación/configuración de comportamiento):
+  no hay rojo nuevo: las pruebas de contrato describen el comportamiento ya
+  implementado en las entregas 4–6 y sirven de regresión junto a las semillas.
+- Cambio mínimo y resultado verde: pruebas de colección, alta con `Location`,
+  consulta, modificación conservando id, borrado `204`, `404` en GET/PUT/DELETE,
+  validación `400` y JSON ilegible `400`. Suite completa en verde.
+- Refactorización: las pruebas se reparten por responsabilidad: servicio real,
+  flujo CRUD real y contrato HTTP; la semilla de la entrega activa se conserva
+  sin editar.
+- Decisiones sobre capas y contrato HTTP: documentadas en el README; el cuerpo
+  de error es uniforme y el 500 no filtra detalles internos.
+- Contribuciones, revisión y siguiente paso: cierre realizado por José Luis
+  (`jyuanib`) tras revisar las entregas 1–3 de Álvaro; pendiente la revisión de
+  Álvaro sobre las entregas 4–6 antes de entregar.
 
 - Comportamiento que añadimos o contrato que evolucionamos:
 - Test y rojo observado (distinguir compilación/configuración de comportamiento):

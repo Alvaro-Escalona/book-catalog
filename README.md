@@ -139,3 +139,86 @@ Decisiones y evidencia:
 - Prueba propia `BookApiFlowTest`: recorre el CRUD real sin mocks (alta,
   consulta, modificación, borrado y recursos independientes) y se conserva en
   las entregas siguientes.
+
+### Entrega 4: servicio y controlador delgado
+
+`BookService` (`@Service`) concentra el almacenamiento en memoria, el contador
+de ids y las reglas del catálogo. `BookController` lo recibe por constructor y
+solo delega: no guarda estado ni conoce el modelo interno. El servicio no
+importa `ResponseEntity`, `URI` ni códigos HTTP. La semilla MVC lo sustituye
+con `@MockitoBean`; las pruebas propias `BookServiceTest` lo ejercitan con
+almacenamiento real (alta, listado, ids, modificación, borrado y errores).
+
+### Entrega 5: excepciones de aplicación
+
+- `BookNotFoundException(String)` (`RuntimeException`) cuando el id no existe.
+- `InvalidBookException(String)` (`RuntimeException`) cuando los datos se
+  rechazan (isbn, título o autor vacíos, año negativo o petición sin datos).
+
+El servicio las lanza y el controlador las traduce a `404` y `400`. Las
+excepciones no conocen Spring ni HTTP. En esta entrega el mapeo era local; la
+entrega 6 lo centraliza.
+
+### Entrega 6: advice global y validación
+
+`GlobalExceptionHandler` (`@RestControllerAdvice`) sustituye los handlers
+locales. `BookRequestDTO` se valida con `@Valid`: `@NotBlank` en isbn, title y
+author, `@Min(0)` en year. El cuerpo de error es siempre
+`{error, message, timestamp}` (`ErrorResponse`), con `timestamp` generado en
+cada respuesta mediante `Instant.now()`.
+
+| Situación | HTTP | `error` | `message` |
+|---|---:|---|---|
+| `BookNotFoundException` | 404 | `NOT_FOUND` | el de la excepción |
+| `InvalidBookException` | 400 | `BAD_REQUEST` | el de la excepción |
+| `MethodArgumentNotValidException` | 400 | `VALIDATION_ERROR` | campos y restricciones incumplidas |
+| JSON ilegible | 400 | `BAD_REQUEST` | mensaje genérico de petición ilegible |
+| Fallo inesperado | 500 | `INTERNAL_ERROR` | `Unexpected error` (sin detalles internos) |
+
+Ejemplo de error:
+
+```json
+{"error":"NOT_FOUND","message":"Book not found: 42","timestamp":"2026-12-09T10:15:30.123Z"}
+```
+
+### Contrato final del grupo
+
+| Verbo | Ruta | Éxito | Errores | Cuerpo de éxito |
+|---|---|---:|---|---|
+| GET | `/books` | 200 | — | array de `BookResponseDTO` |
+| GET | `/books/{id}` | 200 | 404 | `BookResponseDTO` |
+| POST | `/books` | 201 + `Location` | 400 | `BookResponseDTO` creado |
+| PUT | `/books/{id}` | 200 | 400 / 404 | `BookResponseDTO` actualizado, mismo id |
+| DELETE | `/books/{id}` | 204 | 404 | sin cuerpo |
+
+**Verbos.** `GET` es seguro y de solo lectura; `POST` crea un recurso nuevo (no
+es idempotente y el id lo decide la aplicación); `PUT` reemplaza la representación
+completa del recurso identificado por la URL (es idempotente y conserva el id);
+`DELETE` elimina el recurso y no devuelve representación.
+
+**Códigos.** `200` para consulta y modificación correctas; `201` al crear;
+`204` al borrar sin cuerpo; `400` para datos inválidos o JSON ilegible; `404`
+para un id inexistente; `500` solo para fallos inesperados.
+
+**`Location`.** Se devuelve `/books/{id}` como URI relativa al recurso recién
+creado. Es utilizable tal cual por el cliente y las pruebas la siguen en lugar
+de suponer ids precargados.
+
+**DTOs.** `BookRequestDTO` es la entrada (con las restricciones de validación),
+`BookResponseDTO` la salida pública y `ErrorResponse` el cuerpo de error. Son
+records: inmutables y con `equals`/`hashCode` generados, lo que también permite
+compararlos en Mockito. El modelo `Book` no sale del servidor.
+
+**Errores JSON.** Un único formato para todos los fallos permite al cliente
+distinguir por `error` y mostrar `message`; el `timestamp` ayuda a correlacionar
+la respuesta con los logs. En el `500` nunca se expone la excepción interna.
+
+Pruebas propias del cierre: `BookServiceTest` (servicio real),
+`BookApiFlowTest` (flujo CRUD real) y `BookContractMockMvcTest` (contrato HTTP:
+verbos, códigos, `Location`, DTOs y errores).
+
+## 7. Equipo
+
+Las contribuciones y revisiones de cada integrante se registran en
+[`equipo.md`](equipo.md); el uso de IA se declara en
+[`declaracion-uso-ia.md`](declaracion-uso-ia.md).
