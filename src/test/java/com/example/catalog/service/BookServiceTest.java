@@ -5,7 +5,6 @@ import com.example.catalog.dto.BookResponseDTO;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,22 +63,48 @@ class BookServiceTest {
 
         service.delete(created.id());
 
-        assertNull(service.get(created.id()));
+        assertTrue(service.list().isEmpty());
+        assertThrows(BookNotFoundException.class, () -> service.get(created.id()));
+    }
+
+    @Test
+    void getOfMissingBookThrowsNotFound() {
+        assertThrows(BookNotFoundException.class, () -> service.get(99L));
+    }
+
+    @Test
+    void updateOfMissingBookThrowsNotFound() {
+        assertThrows(BookNotFoundException.class, () -> service.update(99L, request));
+    }
+
+    @Test
+    void deleteOfMissingBookThrowsNotFound() {
+        assertThrows(BookNotFoundException.class, () -> service.delete(99L));
+    }
+
+    @Test
+    void rejectsBlankFieldsWithoutStoringAnything() {
+        assertThrows(InvalidBookException.class,
+                () -> service.create(new BookRequestDTO("978-1", " ", "Evans", 2003)));
+        assertThrows(InvalidBookException.class,
+                () -> service.create(new BookRequestDTO(" ", "DDD", "Evans", 2003)));
+        assertThrows(InvalidBookException.class,
+                () -> service.create(new BookRequestDTO("978-1", "DDD", "", 2003)));
         assertTrue(service.list().isEmpty());
     }
 
     @Test
-    void returnsNullForMissingBook() {
-        assertNull(service.get(99L));
+    void rejectsNegativeYear() {
+        assertThrows(InvalidBookException.class,
+                () -> service.create(new BookRequestDTO("978-1", "DDD", "Evans", -1)));
     }
 
     @Test
-    void updateOfMissingBookReturnsNull() {
-        assertNull(service.update(99L, request));
-    }
+    void updateRejectsInvalidRequestWithoutChangingStoredBook() {
+        BookResponseDTO created = service.create(request);
 
-    @Test
-    void deleteOfMissingBookSignalsAbsence() {
-        assertThrows(NoSuchElementException.class, () -> service.delete(99L));
+        assertThrows(InvalidBookException.class,
+                () -> service.update(created.id(), new BookRequestDTO("978-1", " ", "Evans", 2003)));
+        assertEquals(created, service.get(created.id()));
     }
 }

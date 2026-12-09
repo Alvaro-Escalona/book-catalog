@@ -2,13 +2,14 @@ package com.example.catalog.web;
 
 import com.example.catalog.dto.BookRequestDTO;
 import com.example.catalog.dto.BookResponseDTO;
+import com.example.catalog.service.BookNotFoundException;
 import com.example.catalog.service.BookService;
+import com.example.catalog.service.InvalidBookException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/books")
@@ -27,10 +28,7 @@ public class BookController {
 
     @GetMapping("/{id}")
     public ResponseEntity<BookResponseDTO> getOne(@PathVariable("id") Long id) {
-        BookResponseDTO book = service.get(id);
-        return book == null
-                ? ResponseEntity.notFound().build()
-                : ResponseEntity.ok(book);
+        return ResponseEntity.ok(service.get(id));
     }
 
     @PostMapping
@@ -42,10 +40,7 @@ public class BookController {
     @PutMapping("/{id}")
     public ResponseEntity<BookResponseDTO> update(@PathVariable("id") Long id,
                                                   @RequestBody BookRequestDTO request) {
-        BookResponseDTO updated = service.update(id, request);
-        return updated == null
-                ? ResponseEntity.notFound().build()
-                : ResponseEntity.ok(updated);
+        return ResponseEntity.ok(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
@@ -54,8 +49,13 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Void> handleMissing() {
+    @ExceptionHandler(BookNotFoundException.class)
+    public ResponseEntity<Void> handleNotFound() {
         return ResponseEntity.notFound().build();
+    }
+
+    @ExceptionHandler(InvalidBookException.class)
+    public ResponseEntity<Void> handleInvalid() {
+        return ResponseEntity.badRequest().build();
     }
 }

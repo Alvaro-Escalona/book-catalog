@@ -90,6 +90,31 @@
   (`jyuanib`); pendiente de revisión por Álvaro. Siguiente: entrega 5
   (excepciones propias).
 
+## Entrega 5: excepciones propias y mapeo local
+
+- Comportamiento que añadimos o contrato que evolucionamos: `get`, `update` y
+  `delete` de un id inexistente lanzan `BookNotFoundException`; `create` y
+  `update` rechazan datos inválidos con `InvalidBookException`. El controlador
+  las traduce a `404` y `400` con handlers locales, y desaparecen los `null` y
+  el `NoSuchElementException` provisional de la entrega 4.
+- Test y rojo observado (distinguir compilación/configuración de comportamiento):
+  `BookCheckpoint05Test` no compila porque aún no existen las dos excepciones en
+  `service`. Al crearlas, la semilla MVC exige que el controlador traduzca los
+  `throw` del servicio mockeado a los códigos HTTP correctos.
+- Cambio mínimo y resultado verde: ambas excepciones extienden
+  `RuntimeException` con constructor `(String message)`; el servicio valida
+  isbn/título/autor no vacíos y año no negativo, y usa un `find(id)` privado que
+  lanza `BookNotFoundException`. Ampliadas `BookServiceTest` con los casos de
+  id inexistente, entrada inválida y no persistencia tras un rechazo.
+- Refactorización: la comprobación de existencia se centraliza en `find(id)`;
+  el controlador vuelve a ser solo delegación más traducción HTTP local.
+- Decisiones sobre capas y contrato HTTP: las excepciones son de aplicación y
+  no conocen Spring ni HTTP; los mensajes explican el motivo. El mapeo sigue
+  siendo local en esta entrega; la entrega 6 lo mueve al advice global.
+- Contribuciones, revisión y siguiente paso: implementado por José Luis
+  (`jyuanib`); pendiente de revisión por Álvaro. Siguiente: entrega 6
+  (`@RestControllerAdvice`).
+
 ## Entrega N
 
 - Comportamiento que añadimos o contrato que evolucionamos:

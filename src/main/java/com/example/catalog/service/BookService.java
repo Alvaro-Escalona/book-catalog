@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -26,11 +25,11 @@ public class BookService {
     }
 
     public BookResponseDTO get(Long id) {
-        Book book = books.get(id);
-        return book == null ? null : toResponse(book);
+        return toResponse(find(id));
     }
 
     public BookResponseDTO create(BookRequestDTO request) {
+        validate(request);
         long id = nextId.getAndIncrement();
         Book book = new Book(id, request.isbn(), request.title(), request.author(), request.year());
         books.put(id, book);
@@ -38,9 +37,8 @@ public class BookService {
     }
 
     public BookResponseDTO update(Long id, BookRequestDTO request) {
-        if (!books.containsKey(id)) {
-            return null;
-        }
+        find(id);
+        validate(request);
         Book book = new Book(id, request.isbn(), request.title(), request.author(), request.year());
         books.put(id, book);
         return toResponse(book);
@@ -48,8 +46,38 @@ public class BookService {
 
     public void delete(Long id) {
         if (books.remove(id) == null) {
-            throw new NoSuchElementException("Book not found: " + id);
+            throw new BookNotFoundException("Book not found: " + id);
         }
+    }
+
+    private Book find(Long id) {
+        Book book = books.get(id);
+        if (book == null) {
+            throw new BookNotFoundException("Book not found: " + id);
+        }
+        return book;
+    }
+
+    private static void validate(BookRequestDTO request) {
+        if (request == null) {
+            throw new InvalidBookException("Book data is required");
+        }
+        if (isBlank(request.isbn())) {
+            throw new InvalidBookException("ISBN must not be blank");
+        }
+        if (isBlank(request.title())) {
+            throw new InvalidBookException("Title must not be blank");
+        }
+        if (isBlank(request.author())) {
+            throw new InvalidBookException("Author must not be blank");
+        }
+        if (request.year() < 0) {
+            throw new InvalidBookException("Year must be zero or positive");
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private static BookResponseDTO toResponse(Book book) {
