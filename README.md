@@ -109,22 +109,20 @@ poder ejecutar y defender su slice, sus pruebas y su contribución en Git.
 Documentamos aquí las decisiones de contrato a medida que avanzamos; el
 historial de Git conserva la evolución de cada entrega.
 
-### Entrega 2: CRUD JSON en memoria
+### Entrega 3: semántica HTTP con `ResponseEntity`
 
-El eco en texto plano de la entrega 1 deja de ser el contrato: se retira
-`produces = text/plain`. El modelo interno `Book` vive en `model` y los DTOs
-`BookRequestDTO` / `BookResponseDTO` en `dto` (records: igualdad por valor, útil
-para las pruebas con mocks). Los libros se guardan en un `LinkedHashMap` en
-memoria y el `id` lo genera la aplicación con un `AtomicLong` desde 1. El modelo
-interno no se expone nunca.
+El controlador devuelve `ResponseEntity` para expresar el código y las cabeceras
+de cada operación. El alta responde `201 Created` con `Location: /books/{id}`
+(URI relativa al recurso recién creado) y el borrado `204 No Content` sin cuerpo.
+Un `id` inexistente responde `404` en `GET`, `PUT` y `DELETE`.
 
 | Verbo | Ruta | Código | Cuerpo / cabeceras |
 |---|---|---:|---|
 | GET | `/books` | 200 | array JSON de `BookResponseDTO` |
-| GET | `/books/{id}` | 200 | `BookResponseDTO` si existe |
-| POST | `/books` | 200 | `BookResponseDTO` con `id` nuevo |
-| PUT | `/books/{id}` | 200 | `BookResponseDTO` actualizado, mismo `id` |
-| DELETE | `/books/{id}` | 200 | sin cuerpo |
+| GET | `/books/{id}` | 200 / 404 | `BookResponseDTO` o sin cuerpo |
+| POST | `/books` | 201 | `BookResponseDTO` + `Location: /books/{id}` |
+| PUT | `/books/{id}` | 200 / 404 | `BookResponseDTO` actualizado, mismo `id` |
+| DELETE | `/books/{id}` | 204 / 404 | sin cuerpo |
 
 Entrada JSON de `POST`/`PUT`:
 
@@ -132,6 +130,12 @@ Entrada JSON de `POST`/`PUT`:
 {"isbn":"978-1","title":"DDD","author":"Evans","year":2003}
 ```
 
-Pendiente conocido: con `id` inexistente respondemos `200` sin cuerpo; el `404`
-llega con las excepciones propias de la entrega 5. La entrega 3 cambia el alta a
-`201 + Location` y el borrado a `204`.
+Decisiones y evidencia:
+
+- Las pruebas siguen el `Location` devuelto; no suponen ids precargados.
+- `DELETE` no devuelve representación: `204` en lugar de `200`.
+- El `404` aún no tiene cuerpo de error: la entrega 5 lo sustituye por
+  excepciones propias y la entrega 6 por el payload JSON uniforme.
+- Prueba propia `BookApiFlowTest`: recorre el CRUD real sin mocks (alta,
+  consulta, modificación, borrado y recursos independientes) y se conserva en
+  las entregas siguientes.

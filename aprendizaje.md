@@ -39,6 +39,31 @@
 - Contribuciones, revisión y siguiente paso: implementado por Alvaro-Escalona;
   pendiente de revisión por José Luis. Siguiente: entrega 3 (`ResponseEntity`).
 
+## Entrega 3: `ResponseEntity`
+
+- Comportamiento que añadimos o contrato que evolucionamos: el controlador
+  devuelve `ResponseEntity`; el alta pasa de `200` a `201 Created` con cabecera
+  `Location: /books/{id}` y el borrado de `200` a `204 No Content`. `GET`, `PUT`
+  y `DELETE` de un id inexistente responden `404`.
+- Test y rojo observado (distinguir compilación/configuración de comportamiento):
+  `BookCheckpoint03Test` falla por comportamiento con
+  `Status expected:<201> but was:<200>` en sus tres escenarios. La semilla 2 se
+  sustituye porque el contrato del POST cambió.
+- Cambio mínimo y resultado verde: `ResponseEntity.ok/created/notFound/noContent`
+  en los cinco métodos; `Location` construida como `URI.create("/books/" + id)`.
+  `mvnw.cmd test` → 6 tests verdes (3 de la semilla, 2 propios y el de contexto).
+- Refactorización: se mantiene el helper `toResponse(Book)` y se centraliza en el
+  controlador la construcción de la respuesta; no se adelanta la capa de
+  servicio (entrega 4).
+- Decisiones sobre capas y contrato HTTP: `Location` relativa al recurso real,
+  no una URL inventada; `204` sin cuerpo al borrar; `404` para id inexistente
+  sin payload todavía. La semántica HTTP vive en el controlador, que es la capa
+  que la conoce.
+- Contribuciones, revisión y siguiente paso: implementado por Alvaro-Escalona;
+  pendiente de revisión por José Luis. Añadida prueba propia `BookApiFlowTest`
+  del flujo real sin mocks, que debe seguir verde en las entregas 4–6.
+  Siguiente: entrega 4 (extraer `BookService`).
+
 ## Entrega N
 
 - Comportamiento que añadimos o contrato que evolucionamos:
