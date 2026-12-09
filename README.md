@@ -109,19 +109,29 @@ poder ejecutar y defender su slice, sus pruebas y su contribución en Git.
 Documentamos aquí las decisiones de contrato a medida que avanzamos; el
 historial de Git conserva la evolución de cada entrega.
 
-### Entrega 1: eco en texto plano
+### Entrega 2: CRUD JSON en memoria
 
-`BookController` responde con `produces = MediaType.TEXT_PLAIN_VALUE` y devuelve
-el verbo y la ruta recibidos:
+El eco en texto plano de la entrega 1 deja de ser el contrato: se retira
+`produces = text/plain`. El modelo interno `Book` vive en `model` y los DTOs
+`BookRequestDTO` / `BookResponseDTO` en `dto` (records: igualdad por valor, útil
+para las pruebas con mocks). Los libros se guardan en un `LinkedHashMap` en
+memoria y el `id` lo genera la aplicación con un `AtomicLong` desde 1. El modelo
+interno no se expone nunca.
 
-| Verbo | Ruta | Código | Cuerpo |
+| Verbo | Ruta | Código | Cuerpo / cabeceras |
 |---|---|---:|---|
-| GET | `/books` | 200 | `GET /books` |
-| GET | `/books/{id}` | 200 | `GET /books/{id}` |
-| POST | `/books` | 200 | `POST /books` |
-| PUT | `/books/{id}` | 200 | `PUT /books/{id}` |
-| DELETE | `/books/{id}` | 200 | `DELETE /books/{id}` |
+| GET | `/books` | 200 | array JSON de `BookResponseDTO` |
+| GET | `/books/{id}` | 200 | `BookResponseDTO` si existe |
+| POST | `/books` | 200 | `BookResponseDTO` con `id` nuevo |
+| PUT | `/books/{id}` | 200 | `BookResponseDTO` actualizado, mismo `id` |
+| DELETE | `/books/{id}` | 200 | sin cuerpo |
 
-El eco viene resuelto en la plantilla: no lo presentamos como TDD propio. Nos
-sirve para comprobar el arranque y el wrapper (`mvnw.cmd test`) antes de
-introducir el modelo de libros.
+Entrada JSON de `POST`/`PUT`:
+
+```json
+{"isbn":"978-1","title":"DDD","author":"Evans","year":2003}
+```
+
+Pendiente conocido: con `id` inexistente respondemos `200` sin cuerpo; el `404`
+llega con las excepciones propias de la entrega 5. La entrega 3 cambia el alta a
+`201 + Location` y el borrado a `204`.

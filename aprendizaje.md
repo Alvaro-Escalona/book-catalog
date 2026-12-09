@@ -17,6 +17,28 @@
 - Contribuciones, revisión y siguiente paso: Alvaro-Escalona prepara las
   entregas 1–3; José Luis continúa con las entregas 4–6 sobre esta base.
 
+## Entrega 2: CRUD JSON en memoria
+
+- Comportamiento que añadimos o contrato que evolucionamos: `GET/POST/PUT/DELETE
+  /books[/{id}]` pasan de eco en texto plano a CRUD JSON. El alta y la
+  modificación reciben `BookRequestDTO`; todas las respuestas devuelven
+  `BookResponseDTO` (nunca el modelo `Book`).
+- Test y rojo observado (distinguir compilación/configuración de comportamiento):
+  `BookCheckpoint02Test` compila (usa JSON, no importa DTOs) y falla por
+  comportamiento: `406` en `GET /books` con `Accept: application/json` y
+  `Content type [text/plain] is not compatible with [application/json]` al crear.
+- Cambio mínimo y resultado verde: `Book` (record) en `model`, `BookRequestDTO`
+  y `BookResponseDTO` (records) en `dto`, mapa en memoria + `AtomicLong` para los
+  ids y los cinco métodos del controlador. `mvnw.cmd test` → 4 tests verdes.
+- Refactorización: helper `toResponse(Book)` para centralizar el mapeo
+  modelo → DTO; sin más deuda en el controlador en esta etapa.
+- Decisiones sobre capas y contrato HTTP: los DTOs son records para obtener
+  `equals`/`hashCode` (la entrega 4 los compara con Mockito); el id lo decide la
+  aplicación; `DELETE` devuelve `200` sin cuerpo. Pendiente: con id inexistente
+  respondemos `200` vacío; lo sustituirán las excepciones de la entrega 5.
+- Contribuciones, revisión y siguiente paso: implementado por Alvaro-Escalona;
+  pendiente de revisión por José Luis. Siguiente: entrega 3 (`ResponseEntity`).
+
 ## Entrega N
 
 - Comportamiento que añadimos o contrato que evolucionamos:
