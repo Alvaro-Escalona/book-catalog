@@ -64,6 +64,32 @@
   del flujo real sin mocks, que debe seguir verde en las entregas 4–6.
   Siguiente: entrega 4 (extraer `BookService`).
 
+## Entrega 4: extraer el servicio
+
+- Comportamiento que añadimos o contrato que evolucionamos: la lógica del CRUD
+  sale de `BookController` y pasa a `com.example.catalog.service.BookService`
+  (`@Service`). El controlador recibe el servicio por constructor y solo delega;
+  conserva los códigos `200/201/204/404` de la entrega 3.
+- Test y rojo observado (distinguir compilación/configuración de comportamiento):
+  `BookCheckpoint04Test` no compila porque aún no existe el paquete `service` ni
+  `BookService`. Tras crear la firma, la semilla comprueba la delegación con
+  `@MockitoBean`; el rojo real era el controlador con el mapa propio.
+- Cambio mínimo y resultado verde: `Map<Long, Book>` y `AtomicLong` se mueven al
+  servicio, que implementa `list`, `get`, `create`, `update` y `delete`.
+  `create` devuelve el `BookResponseDTO` generado (el controlador usa su `id`
+  para `Location`) y nunca `null`. Añadidas pruebas propias `BookServiceTest`
+  con almacenamiento real: alta, listado ordenado, ids independientes,
+  modificación, borrado y casos de id inexistente.
+- Refactorización: el mapeo `Book → BookResponseDTO` queda en el servicio; el
+  controlador ya no importa el modelo interno.
+- Decisiones sobre capas y contrato HTTP: el servicio no conoce
+  `ResponseEntity`, `URI` ni códigos HTTP. Para no perder el `404` del borrado
+  inexistente se lanza temporalmente `NoSuchElementException`, traducida por un
+  handler local; la entrega 5 la sustituye por una excepción de aplicación.
+- Contribuciones, revisión y siguiente paso: implementado por José Luis
+  (`jyuanib`); pendiente de revisión por Álvaro. Siguiente: entrega 5
+  (excepciones propias).
+
 ## Entrega N
 
 - Comportamiento que añadimos o contrato que evolucionamos:
