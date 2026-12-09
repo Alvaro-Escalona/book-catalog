@@ -103,3 +103,25 @@ alternativas por cada etapa ni se piden capturas como evidencia principal.
 La **sesión 5 de Battleship** enseña el advice que se aplica a la **entrega 6 de
 Book Catalog**. No confundir los dos números. Al acabar, cada integrante debe
 poder ejecutar y defender su slice, sus pruebas y su contribución en Git.
+
+## 6. Contrato HTTP del grupo
+
+Documentamos aquí las decisiones de contrato a medida que avanzamos; el
+historial de Git conserva la evolución de cada entrega.
+
+### Entrega 1: eco en texto plano
+
+`BookController` responde con `produces = MediaType.TEXT_PLAIN_VALUE` y devuelve
+el verbo y la ruta recibidos:
+
+| Verbo | Ruta | Código | Cuerpo |
+|---|---|---:|---|
+| GET | `/books` | 200 | `GET /books` |
+| GET | `/books/{id}` | 200 | `GET /books/{id}` |
+| POST | `/books` | 200 | `POST /books` |
+| PUT | `/books/{id}` | 200 | `PUT /books/{id}` |
+| DELETE | `/books/{id}` | 200 | `DELETE /books/{id}` |
+
+El eco viene resuelto en la plantilla: no lo presentamos como TDD propio. Nos
+sirve para comprobar el arranque y el wrapper (`mvnw.cmd test`) antes de
+introducir el modelo de libros.
